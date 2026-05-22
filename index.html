@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Operazione Addio Policeman</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f12;
+    --surface: #151820;
+    --surface2: #1c2030;
+    --border: #2a3045;
+    --accent: #e8c840;
+    --accent2: #e8504a;
+    --text: #e8eaf0;
+    --muted: #7a8099;
+    --green: #3ecf8e;
+    --red: #e8504a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    min-height: 100vh;
+    padding-bottom: 80px;
+  }
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .logo {
+    font-family: 'Black Ops One', cursive;
+    font-size: 15px;
+    color: var(--accent);
+    letter-spacing: 1px;
+  }
+  .badge-arrest {
+    background: var(--accent2);
+    color: #fff;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 2px;
+    letter-spacing: 1px;
+  }
+  .nav {
+    display: flex;
+    gap: 4px;
+  }
+  .nav-btn {
+    flex: 1;
+    padding: 8px 4px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+  }
+  .nav-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #000;
+    font-weight: 600;
+  }
+  .page { display: none; padding: 16px 16px; }
+  .page.active { display: block; }
+
+  /* SCOREBOARD */
+  .scoreboard-hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .hero-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .hero-name {
+    font-family: 'Black Ops One', cursive;
+    font-size: 28px;
+    color: var(--accent);
+    margin-bottom: 2px;
+  }
+  .hero-pts {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 42px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1;
+  }
+  .hero-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .verdict-bar {
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+    margin: 14px 0 6px;
+  }
+  .verdict-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    border-radius: 3px;
+    transition: width 0.5s ease;
+  }
+  .verdict-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .teams-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .team-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .team-name {
+    font-family: 'Black Ops One', cursive;
+    font-size: 13px;
+    margin-bottom: 2px;
+  }
+  .team-pts {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 28px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .team-members {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .team-a .team-name { color: #378ADD; }
+  .team-b .team-name { color: #e8504a; }
+  .team-tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 3px;
+    margin-bottom: 8px;
+    letter-spacing: 0.5px;
+  }
+  .team-tag-a { background: rgba(55,138,221,0.15); color: #378ADD; border: 1px solid rgba(55,138,221,0.3); }
+  .team-tag-b { background: rgba(232,80,74,0.15); color: #e8504a; border: 1px solid rgba(232,80,74,0.3); }
+  .roles-bar {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    display: flex;
+    gap: 16px;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .role-item { display: flex; align-items: center; gap: 6px; }
+  .role-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+  /* MISSIONS */
+  .day-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin: 20px 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .day-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .mission-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 10px;
+    transition: border-color 0.15s;
+  }
+  .mission-card.done { border-color: var(--green); opacity: 0.7; }
+  .mission-card.failed { border-color: var(--red); opacity: 0.6; }
+  .mission-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    gap: 8px;
+  }
+  .mission-title {
+    font-weight: 500;
+    font-size: 15px;
+    flex: 1;
+  }
+  .pts-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
+    padding: 2px 8px;
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+  }
+  .mission-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-bottom: 10px;
+  }
+  .diff-badge {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .diff-easy { background: rgba(62,207,142,0.15); color: var(--green); }
+  .diff-med { background: rgba(232,200,64,0.15); color: var(--accent); }
+  .diff-hard { background: rgba(232,80,74,0.15); color: var(--red); }
+  .mission-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .btn-ok {
+    flex: 1;
+    padding: 9px;
+    border: 1px solid var(--green);
+    background: transparent;
+    color: var(--green);
+    border-radius: 6px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-ok:hover, .mission-card.done .btn-ok {
+    background: var(--green);
+    color: #000;
+  }
+  .btn-fail {
+    flex: 1;
+    padding: 9px;
+    border: 1px solid var(--red);
+    background: transparent;
+    color: var(--red);
+    border-radius: 6px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-fail:hover, .mission-card.failed .btn-fail {
+    background: var(--red);
+    color: #fff;
+  }
+  .btn-undo {
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .status-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    text-align: center;
+    padding: 6px;
+    border-radius: 4px;
+    flex: 1;
+  }
+  .status-done { background: rgba(62,207,142,0.1); color: var(--green); }
+  .status-fail { background: rgba(232,80,74,0.1); color: var(--red); }
+
+  /* PASSAPORTO */
+  .passport-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+  .passport-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .challenge-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    min-width: 20px;
+  }
+  .challenge-text {
+    font-size: 14px;
+    font-weight: 500;
+    flex: 1;
+  }
+  .toggle-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: transparent;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .toggle-btn.pass { border-color: var(--green); background: rgba(62,207,142,0.1); color: var(--green); }
+  .toggle-btn.fail-t { border-color: var(--red); background: rgba(232,80,74,0.1); color: var(--red); }
+  .passport-result {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .res-btn {
+    flex: 1;
+    padding: 7px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .res-btn.sel-pass { border-color: var(--green); background: rgba(62,207,142,0.15); color: var(--green); }
+  .res-btn.sel-fail { border-color: var(--red); background: rgba(232,80,74,0.15); color: var(--red); }
+
+  /* PUNIZIONI */
+  .punishment-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 10px;
+  }
+  .pun-trigger {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+  }
+  .pun-title {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--accent2);
+    margin-bottom: 6px;
+  }
+  .pun-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* VERDICT modal-like */
+  .verdict-section {
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .verdict-title {
+    font-family: 'Black Ops One', cursive;
+    font-size: 22px;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .verdict-text {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text);
+  }
+  .section-title {
+    font-family: 'Black Ops One', cursive;
+    font-size: 18px;
+    color: var(--text);
+    margin-bottom: 14px;
+  }
+  .pts-adjust {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .adj-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.1s;
+  }
+  .adj-btn:hover { background: var(--surface2); }
+  .adj-label { font-size: 12px; color: var(--muted); flex: 1; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="logo">OPERAZIONE ADDIO POLICEMAN</div>
+    <div class="badge-arrest">BCN 23–25 MAG</div>
+  </div>
+  <div class="nav">
+    <button class="nav-btn active" onclick="showPage('scoreboard', this)">Punteggi</button>
+    <button class="nav-btn" onclick="showPage('missions', this)">Missioni</button>
+    <button class="nav-btn" onclick="showPage('passport', this)">Passaporto</button>
+    <button class="nav-btn" onclick="showPage('punishments', this)">Punizioni</button>
+  </div>
+</div>
+
+<!-- SCOREBOARD -->
+<div id="scoreboard" class="page active">
+  <div class="scoreboard-hero">
+    <div class="hero-label">Imputato</div>
+    <div class="hero-name">Stefano</div>
+    <div class="hero-pts" id="stefano-pts">0</div>
+    <div class="hero-sub">punti accumulati su 205 totali</div>
+    <div class="verdict-bar">
+      <div class="verdict-fill" id="verdict-fill" style="width:0%"></div>
+    </div>
+    <div class="verdict-labels">
+      <span>Condannato all'altare</span>
+      <span id="verdict-pct">0%</span>
+      <span>Assolto (quasi)</span>
+    </div>
+    <div style="margin-top:14px; font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:600;" id="verdict-word">— Verdetto pendente —</div>
+    <div class="pts-adjust">
+      <button class="adj-btn" onclick="adjustPts('stefano', -5)">−</button>
+      <div class="adj-label">Aggiusta punti manuali (bonus/malus)</div>
+      <button class="adj-btn" onclick="adjustPts('stefano', 5)">+</button>
+    </div>
+  </div>
+
+  <div class="teams-grid">
+    <div class="team-card team-a">
+      <div class="team-name">Squadra Mobile</div>
+      <div class="team-pts" id="teamA-pts">0</div>
+      <div class="team-members" id="teamA-members">M1 · M3 · M5 · M7</div>
+      <div class="pts-adjust" style="margin-top:8px">
+        <button class="adj-btn" onclick="adjustPts('teamA', -5)">−</button>
+        <div class="adj-label" style="font-size:11px">punti</div>
+        <button class="adj-btn" onclick="adjustPts('teamA', 5)">+</button>
+      </div>
+    </div>
+    <div class="team-card team-b">
+      <div class="team-name">Interpol</div>
+      <div class="team-pts" id="teamB-pts">0</div>
+      <div class="team-members" id="teamB-members">M2 · M4 · M6 · M8</div>
+      <div class="pts-adjust" style="margin-top:8px">
+        <button class="adj-btn" onclick="adjustPts('teamB', -5)">−</button>
+        <div class="adj-label" style="font-size:11px">punti</div>
+        <button class="adj-btn" onclick="adjustPts('teamB', 5)">+</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:16px;">
+    <div style="font-size:13px;color:var(--muted);margin-bottom:10px;font-family:'IBM Plex Mono',monospace;">RIEPILOGO MISSIONI</div>
+    <div id="summary-list" style="font-size:13px;line-height:2;"></div>
+  </div>
+</div>
+
+<!-- MISSIONS -->
+<div id="missions" class="page">
+  <div class="roles-bar">
+    <div class="role-item"><div class="role-dot" style="background:#e8c840"></div>Giudice: Saverio</div>
+    <div class="role-item"><div class="role-dot" style="background:#7a8099"></div>Documentarista: Vito</div>
+  </div>
+
+  <div class="day-label">23 maggio — Arrivo &amp; Barceloneta</div>
+
+  <div class="mission-card" id="m1">
+    <div class="mission-header">
+      <div class="mission-title">Il Documento Falso</div>
+      <div class="pts-badge">+10 pt</div>
+    </div>
+    <div class="diff-badge diff-easy">FACILE</div>
+    <div class="team-tag team-tag-a">SQUADRA A</div>
+    <div class="mission-desc">Farsi fotografare con un poliziotto locale (Mosso d'Esquadra o Guardia Urbana) fingendo di essere in servizio. Bonus +5pt se riesce a farsi mettere il cappello.</div>
+    <div class="mission-actions" id="m1-actions">
+      <button class="btn-ok" onclick="setMission('m1', 'done', 10)">✓ Riuscita</button>
+      <button class="btn-ok" style="flex:0.5;font-size:11px" onclick="setMission('m1', 'done', 15)">★ +bonus</button>
+      <button class="btn-fail" onclick="setMission('m1', 'failed', 0)">✗ Fallita</button>
+    </div>
+  </div>
+
+  <div class="mission-card" id="m2">
+    <div class="mission-header">
+      <div class="mission-title">La Perizia Medica</div>
+      <div class="pts-badge">+20 pt</div>
+    </div>
+    <div class="diff-badge diff-med">MEDIO</div>
+    <div class="team-tag team-tag-b">SQUADRA B</div>
+    <div class="mission-desc">In ricordo di Rossana (l'otorino), Stefano deve convincere uno sconosciuto a farsi visitare "le orecchie" usando solo gesti. Bonus +5pt se lo sconosciuto apre la bocca.</div>
+    <div class="mission-actions" id="m2-actions">
+      <button class="btn-ok" onclick="setMission('m2', 'done', 20)">✓ Riuscita</button>
+      <button class="btn-ok" style="flex:0.5;font-size:11px" onclick="setMission('m2', 'done', 25)">★ +bonus</button>
+      <button class="btn-fail" onclick="setMission('m2', 'failed', 0)">✗ Fallita</button>
+    </div>
+  </div>
+
+  <div class="day-label">23 maggio sera — El Born &amp; Razzmatazz</div>
+
+  <div class="mission-card" id="m3">
+    <div class="mission-header">
+      <div class="mission-title">L'Interrogatorio</div>
+      <div class="pts-badge">+20 pt</div>
+    </div>
+    <div class="diff-badge diff-med">MEDIO</div>
+    <div class="team-tag team-tag-a">SQUADRA A</div>
+    <div class="mission-desc">Fermare un turista e interrogarlo in stile poliziesco su dove si trovava la sera prima e cosa ha fatto. Deve durare almeno 60 secondi. Tutto ripreso in video da Vito.</div>
+    <div class="mission-actions" id="m3-actions">
+      <button class="btn-ok" onclick="setMission('m3', 'done', 20)">✓ Riuscita</button>
+      <button class="btn-fail" onclick="setMission('m3', 'failed', 0)">✗ Fallita</button>
+    </div>
+  </div>
+
+  <div class="mission-card" id="m4">
+    <div class="mission-header">
+      <div class="mission-title">L'Inseguimento</div>
+      <div class="pts-badge">+30 pt</div>
+    </div>
+    <div class="diff-badge diff-hard">HARD</div>
+    <div class="team-tag team-tag-b">SQUADRA B — sceglie chi far inseguire</div>
+    <div class="mission-desc">La Interpol designa un suo membro. Stefano deve corrergli dietro per almeno 50 metri urlando "Fermati! Polizia!" in mezzo alla Barceloneta o alle Ramblas.</div>
+    <div class="mission-actions" id="m4-actions">
+      <button class="btn-ok" onclick="setMission('m4', 'done', 30)">✓ Riuscita</button>
+      <button class="btn-fail" onclick="setMission('m4', 'failed', 0)">✗ Fallita</button>
+    </div>
+  </div>
+
+  <div class="mission-card" id="m5">
+    <div class="mission-header">
+      <div class="mission-title">La Confessione d'Amore</div>
+      <div class="pts-badge">+25 pt</div>
+    </div>
+    <div class="diff-badge diff-med">MEDIO</div>
+    <div class="team-tag team-tag-a">SQUADRA A</div>
+    <div class="mission-desc">Chiamare Rossana con tutti in ascolto e recitare un discorso romantico di almeno 30 secondi contenente obbligatoriamente: "Barcelona", "orecchie" e "ergastolo".</div>
+    <div class="mission-actions" id="m5-actions">
+      <button class="btn-ok" onclick="setMission('m5', 'done', 25)">✓ Riuscita</button>
+      <button class="btn-fail" onclick="setMission('m5', 'failed', 0)">✗ Fallita</button>
+    </div>
+  </div>
+
+  <div class="day-label">24 maggio — Parc Güell &amp; Sagrada Família</div>
+
+  <div class="mission-card" id="m6">
+    <div class="mission-header">
+      <div class="mission-title">Il Barman Sotto Copertura</div>
+      <div class="pts-badge">+15 pt</div>
+    </div>
+    <div class="diff-badge diff-easy">FACILE</div>
+    <div class="team-tag team-tag-b">SQUADRA B</div>
+    <div class="mission-desc">Convincere il barista a lasciarlo stare dall'altra parte del bancone per 60 secondi e servire almeno un drink. Bonus +10pt se lo fotografano con il grembiule.</div>
+    <div class="mission-actions" id="m6-actions">
+      <button class="btn-ok" onclick="setMission('m6', 'done', 15)">✓ Riuscita</button>
+      <button class="btn-ok" style="flex:0.5;font-size:11px" onclick="setMission('m6', 'done', 25)">★ +bonus</button>
+      <button class="btn-fail" onclick="setMission('m6', 'failed', 0)">✗ Fallita</button>
+    </div>
+  </div>
+
+  <div class="mission-card" id="m7">
+    <div class="mission-header">
+      <div class="mission-title">La Prova del Delitto</div>
+      <div class="pts-badge">+35 pt</div>
+    </div>
+    <div class="diff-badge diff-hard">HARD</div>
+    <div class="team-tag team-tag-a">SQUADRA A</div>
+    <div class="mission-desc">Davanti alla Sagrada Família, reclutare 3 turisti diversi, spiegare in inglese o spagnolo di essere un ispettore italiano in missione, e farsi fare un selfie di gruppo con tutti.</div>
+    <div class="mission-actions" id="m7-actions">
+      <button class="btn-ok" onclick="setMission('m7', 'done', 35)">✓ Riuscita</button>
+      <button class="btn-fail" onclick="setMission('m7', 'failed', 0)">✗ Fallita</button>
+    </div>
+  </div>
+
+  <div class="day-label">25 maggio — Verdetto finale · Montjuïc</div>
+
+  <div class="mission-card" id="m8">
+    <div class="mission-header">
+      <div class="mission-title">Il Verdetto Finale</div>
+      <div class="pts-badge">+50 pt</div>
+    </div>
+    <div class="diff-badge diff-hard">SPECIALE</div>
+    <div class="team-tag team-tag-b">TUTTI — giudica Saverio</div>
+    <div class="mission-desc">Leggere ad alta voce la sentenza scritta dal gruppo con 5 capi d'accusa e 5 prove di innocenza. Deve farlo senza ridere. Ogni risata = −5pt. Saverio conta le risate.</div>
+    <div class="mission-actions" id="m8-actions">
+      <button class="btn-ok" onclick="setMission('m8', 'done', 50)">✓ Senza ridere</button>
+      <button class="btn-ok" style="flex:0.8;font-size:10px" onclick="verdettoParziale()">★ Con risate</button>
+      <button class="btn-fail" onclick="setMission('m8', 'failed', 0)">✗ Rifiutata</button>
+    </div>
+  </div>
+</div>
+
+<!-- PASSAPORTO -->
+<div id="passport" class="page">
+  <div style="font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.5;">Le 8 sfide del passaporto originale. Spunta riuscita o fallita per ogni sfida.</div>
+
+  <div id="passport-list"></div>
+
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;margin-top:8px;">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);margin-bottom:8px;">TOTALE PASSAPORTO</div>
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;" id="passport-score">0 / 8 riuscite</div>
+  </div>
+</div>
+
+<!-- PUNIZIONI -->
+<div id="punishments" class="page">
+  <div class="section-title">Punizioni</div>
+  <div style="font-size:13px;color:var(--muted);margin-bottom:16px;">Scattano quando Stefano rifiuta o fallisce una missione.</div>
+
+  <div class="punishment-card">
+    <div class="pun-trigger">Sfida rifiutata →</div>
+    <div class="pun-title">La Chiamata</div>
+    <div class="pun-desc">Deve chiamare Rossana e confessare un segreto imbarazzante (scelto dalla comitiva) in diretta con tutti in ascolto.</div>
+  </div>
+
+  <div class="punishment-card">
+    <div class="pun-trigger">Missione fallita →</div>
+    <div class="pun-title">Il Verbale</div>
+    <div class="pun-desc">Deve scrivere e firmare su carta un "verbale di fallimento" da leggere alla cena finale: "Io sottoscritto Stefano dichiaro di essere stato incapace di..."</div>
+  </div>
+
+  <div class="punishment-card">
+    <div class="pun-trigger">Missione hard fallita →</div>
+    <div class="pun-title">Il Travestimento</div>
+    <div class="pun-desc">Indossare per 1 ora qualcosa di imbarazzante scelto dal gruppo: fascia "Futuro Marito Ubbidiente", cappellino, o badge finto da medico in onore di Rossana.</div>
+  </div>
+
+  <div class="punishment-card">
+    <div class="pun-trigger">Punteggio finale &lt; 60pt →</div>
+    <div class="pun-title">Il Brindisi della Vergogna</div>
+    <div class="pun-desc">Paga un giro di drink a tutti con un discorso improvvisato di ringraziamento alla comitiva. Minimo 45 secondi senza fermarsi.</div>
+  </div>
+
+  <div class="punishment-card">
+    <div class="pun-trigger">Ogni risata durante il Verdetto Finale →</div>
+    <div class="pun-title">−5 Punti</div>
+    <div class="pun-desc">Il Giudice conta le risate e sottrae 5 punti ciascuna dal totale finale. Massimo 3 risate tollerate prima di dichiarare la missione fallita.</div>
+  </div>
+
+  <div style="margin-top:24px;">
+    <div class="section-title">Regolamento rapido</div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;">
+      <div style="font-size:13px;color:var(--muted);line-height:2;">
+        <div>✓ &nbsp;Missione riuscita = punti a Stefano + squadra di turno</div>
+        <div>✗ &nbsp;Missione fallita = 0 punti + punizione</div>
+        <div>★ &nbsp;Bonus = punti extra se supera il requisito</div>
+        <div>⚖ &nbsp;Saverio (Giudice) ha l'ultima parola sui punteggi</div>
+        <div>📹 &nbsp;Vito (Documentarista) riprende tutto come prova</div>
+        <div>🏆 &nbsp;Verdetto finale: letto a Montjuïc il 25 maggio</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const state = {
+  stefano: 0,
+  teamA: 0,
+  teamB: 0,
+  manual: 0,
+  missions: {},
+  passport: {}
+};
+
+const TOTAL_MAX = 205;
+
+const passportChallenges = [
+  "Fatti un selfie con almeno 3 sconosciuti",
+  "Balla da solo in mezzo alla strada per 30 secondi",
+  "Convincere qualcuno a cantare con te una canzone italiana",
+  "Fatti firmare un autografo da uno sconosciuto come se fossi famoso",
+  "Ordina qualcosa al bar in catalano",
+  "Fatti una foto con un artista di strada",
+  "Trova qualcuno con lo stesso nome di Rossana e fatti una foto",
+  "Racconta a uno sconosciuto perché stai per sposarti (in inglese)"
+];
+
+function init() {
+  const list = document.getElementById('passport-list');
+  passportChallenges.forEach((ch, i) => {
+    const id = 'p' + i;
+    state.passport[id] = null;
+    list.innerHTML += `
+      <div class="passport-card" id="${id}-card">
+        <div class="passport-header">
+          <div class="challenge-num">${String(i+1).padStart(2,'0')}</div>
+          <div class="challenge-text">${ch}</div>
+        </div>
+        <div class="passport-result">
+          <button class="res-btn" id="${id}-pass" onclick="setPassport('${id}', true)">✓ Riuscita</button>
+          <button class="res-btn" id="${id}-fail" onclick="setPassport('${id}', false)">✗ Fallita</button>
+        </div>
+      </div>`;
+  });
+}
+
+function setPassport(id, pass) {
+  state.passport[id] = pass;
+  const passBtn = document.getElementById(id+'-pass');
+  const failBtn = document.getElementById(id+'-fail');
+  passBtn.className = 'res-btn' + (pass ? ' sel-pass' : '');
+  failBtn.className = 'res-btn' + (!pass && pass !== null ? ' sel-fail' : '');
+  updatePassportScore();
+}
+
+function updatePassportScore() {
+  let done = 0;
+  Object.values(state.passport).forEach(v => { if (v === true) done++; });
+  document.getElementById('passport-score').textContent = done + ' / 8 riuscite';
+}
+
+function setMission(id, status, pts) {
+  const card = document.getElementById(id);
+  const actionsDiv = document.getElementById(id+'-actions');
+  card.className = 'mission-card ' + status;
+  state.missions[id] = { status, pts };
+  actionsDiv.innerHTML = `
+    <div class="status-label ${status === 'done' ? 'status-done' : 'status-fail'}">
+      ${status === 'done' ? '✓ RIUSCITA +' + pts + ' pt' : '✗ FALLITA'}
+    </div>
+    <button class="btn-undo" onclick="undoMission('${id}')">Annulla</button>`;
+  recalc();
+}
+
+function undoMission(id) {
+  const card = document.getElementById(id);
+  card.className = 'mission-card';
+  delete state.missions[id];
+  const actDiv = document.getElementById(id+'-actions');
+  const missionDefs = {
+    m1: {pts:[10,15], bonus:true, label:'Riuscita'},
+    m2: {pts:[20,25], bonus:true},
+    m3: {pts:[20], bonus:false},
+    m4: {pts:[30], bonus:false},
+    m5: {pts:[25], bonus:false},
+    m6: {pts:[15,25], bonus:true},
+    m7: {pts:[35], bonus:false},
+    m8: {pts:[50], bonus:false, special:true}
+  };
+  const def = missionDefs[id];
+  if (def && def.bonus) {
+    actDiv.innerHTML = `
+      <button class="btn-ok" onclick="setMission('${id}', 'done', ${def.pts[0]})">✓ Riuscita</button>
+      <button class="btn-ok" style="flex:0.5;font-size:11px" onclick="setMission('${id}', 'done', ${def.pts[1]})">★ +bonus</button>
+      <button class="btn-fail" onclick="setMission('${id}', 'failed', 0)">✗ Fallita</button>`;
+  } else if (id === 'm8') {
+    actDiv.innerHTML = `
+      <button class="btn-ok" onclick="setMission('m8', 'done', 50)">✓ Senza ridere</button>
+      <button class="btn-ok" style="flex:0.8;font-size:10px" onclick="verdettoParziale()">★ Con risate</button>
+      <button class="btn-fail" onclick="setMission('m8', 'failed', 0)">✗ Rifiutata</button>`;
+  } else {
+    actDiv.innerHTML = `
+      <button class="btn-ok" onclick="setMission('${id}', 'done', ${def ? def.pts[0] : 0})">✓ Riuscita</button>
+      <button class="btn-fail" onclick="setMission('${id}', 'failed', 0)">✗ Fallita</button>`;
+  }
+  recalc();
+}
+
+function verdettoParziale() {
+  const risate = parseInt(prompt('Quante risate ha fatto Stefano?') || '0');
+  const pts = Math.max(0, 50 - (risate * 5));
+  setMission('m8', pts > 0 ? 'done' : 'failed', pts);
+}
+
+function recalc() {
+  let total = state.manual;
+  Object.values(state.missions).forEach(m => { total += m.pts; });
+  state.stefano = total;
+  const pct = Math.min(100, Math.round((total / TOTAL_MAX) * 100));
+  document.getElementById('stefano-pts').textContent = total;
+  document.getElementById('verdict-fill').style.width = pct + '%';
+  document.getElementById('verdict-pct').textContent = pct + '%';
+
+  let word = '— Verdetto pendente —';
+  if (total >= 150) word = '🏆 Quasi assolto — ma l\'altare lo aspetta lo stesso';
+  else if (total >= 100) word = '⚖ Colpevole con attenuanti';
+  else if (total >= 60) word = '🚨 Colpevole — condannato all\'altare';
+  else if (total > 0) word = '🔒 Reo confesso — nessuna speranza';
+  document.getElementById('verdict-word').textContent = word;
+
+  updateSummary();
+}
+
+function updateSummary() {
+  const names = {m1:'Documento Falso',m2:'Perizia Medica',m3:'Interrogatorio',m4:'Inseguimento',m5:'Confessione',m6:'Barman',m7:'Prova Delitto',m8:'Verdetto Finale'};
+  let html = '';
+  Object.entries(names).forEach(([id, name]) => {
+    const m = state.missions[id];
+    if (m) {
+      const col = m.status === 'done' ? 'var(--green)' : 'var(--red)';
+      const sym = m.status === 'done' ? '✓' : '✗';
+      html += `<div style="display:flex;justify-content:space-between;color:${col}"><span>${sym} ${name}</span><span>${m.pts}pt</span></div>`;
+    } else {
+      html += `<div style="display:flex;justify-content:space-between;color:var(--muted)"><span>· ${name}</span><span>—</span></div>`;
+    }
+  });
+  if (!html) html = '<div style="color:var(--muted)">Nessuna missione completata ancora</div>';
+  document.getElementById('summary-list').innerHTML = html;
+}
+
+function adjustPts(who, delta) {
+  if (who === 'stefano') {
+    state.manual += delta;
+    recalc();
+  } else if (who === 'teamA') {
+    state.teamA = Math.max(0, state.teamA + delta);
+    document.getElementById('teamA-pts').textContent = state.teamA;
+  } else if (who === 'teamB') {
+    state.teamB = Math.max(0, state.teamB + delta);
+    document.getElementById('teamB-pts').textContent = state.teamB;
+  }
+}
+
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+init();
+updateSummary();
+</script>
+</body>
+</html>
